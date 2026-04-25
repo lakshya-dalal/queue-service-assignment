@@ -1,6 +1,6 @@
 # Task 1 - In-Memory Priority Queue
 
-## Scope
+## Summary
 
 This implementation adds priority-aware delivery to `InMemoryQueueService`.
 
@@ -10,6 +10,15 @@ This implementation adds priority-aware delivery to `InMemoryQueueService`.
 - Higher numeric priority is delivered first.
 - Messages with the same priority are delivered FIFO.
 - Existing callers using `push(queueUrl, body)` keep working with default priority `0`.
+
+## Code Map
+
+- `src/main/java/com/example/InMemoryQueueService.java`: priority queue implementation and
+  per-queue locking.
+- `src/main/java/com/example/Message.java`: public message model with receipt, priority, and
+  attempts.
+- `src/test/java/com/example/InMemoryQueueTest.java`: Task 1 unit tests.
+- `src/main/resources/config.properties`: visibility timeout configuration.
 
 ## Public API
 
@@ -62,8 +71,12 @@ This implementation keeps visible and in-flight messages in separate ordered str
 
 ## Complexity
 
+Let `n` be the number of messages currently tracked for one queue URL.
+Let `k` be the number of newly expired in-flight messages that are promoted back to visible during
+one `pull` call.
+
 - `push`: O(log n)
-- `pull`: O(k log n + log n), where `k` is the number of newly expired in-flight messages
+- `pull`: O(k log n + log n)
 - `delete`: O(1) receipt lookup plus O(log n) removal from the in-flight set
 
 ## Thread Safety
@@ -96,7 +109,29 @@ If two service instances run in different JVMs, each has its own independent in-
 
 Distributed queue semantics belong in a shared backend such as Kafka, Redis, or SQS.
 
+## Tradeoffs And Future Enhancements
+
+Tradeoffs:
+
+- The implementation is optimized for same-JVM use and intentionally does not share state across
+  service instances.
+- Each queue URL has a lock around multi-step state transitions. This protects correctness while
+  allowing different queue URLs to operate independently.
+- Delivery remains at-least-once because a pulled message can be redelivered after the visibility
+  timeout.
+
+Future enhancements:
+
+- Add a configurable maximum attempt count and dead-letter queue behavior.
+- Add queue statistics such as visible count, in-flight count, and redelivery count.
+- Add batch pull only if the public API is allowed to evolve.
+
 ## Test Coverage
+
+Run instructions live in the root `README.md` so there is one canonical place for executable
+commands.
+
+Current count: `InMemoryQueueTest` has 54 tests.
 
 `InMemoryQueueTest` covers:
 
