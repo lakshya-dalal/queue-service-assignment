@@ -46,6 +46,12 @@ staging, production, etc).
    visible at the head of the queue again, ready to be delivered to another
    consumer.
 
+ - priority
+
+   The in-memory queue supports numeric message priority. Higher numeric
+   priority is delivered first, while messages with the same priority are
+   delivered FIFO.
+
 
 ## Code Structure
 
@@ -55,7 +61,7 @@ The code under the com.example package.
    - pull     receives a single message from a specified queue
    - delete   deletes a received message
 
-2. InMemoryQueueService.java: an in-memory version of QueueService. The in-memory queue is thread-safe.
+2. InMemoryQueueService.java: an in-memory version of QueueService. The in-memory queue is thread-safe and supports priority-aware delivery.
 
 3. FileQueueService.java: implement a file-based version of the interface,
    which uses file system to co-ordinate between producers and consumers in
@@ -67,6 +73,8 @@ The code under the com.example package.
 5. Config file: src/main/resources/config.properties.
 
 6. Unit tests (including test the behavior of the visibility timeout).
+
+7. Task 1 design note: src/main/resources/TASK1_PRIORITY_QUEUE.md documents the priority queue implementation, complexity, thread safety, and distributed-scope limitations.
 
 ## Building and Running
 You can use Maven to run tests from the command-line with:
